@@ -1676,6 +1676,11 @@ class Adherent extends CommonObject
 	{
 		global $langs;
 
+		// Without any criteria, the request would return the first member found
+		if (empty($rowid) && empty($ref) && (int) $socid <= 0 && empty($ref_ext)) {
+			return 0;
+		}
+
 		$sql = "SELECT d.rowid, d.ref, d.ref_ext, d.civility as civility_code, d.gender, d.firstname, d.lastname,";
 		$sql .= " d.societe as company, d.fk_soc as socid, d.statut, d.public, d.address, d.zip, d.town, d.note_private,";
 		$sql .= " d.note_public,";

@@ -233,14 +233,11 @@ HTTP 200
 [Asserts]
 jsonpath "$" isCollection
 
-# array — the invalid id resolves to nothing here, unlike /members/0/subscriptions
-# which leaks real rows. The asymmetry between the two subresources strengthens
-# the data-exposure finding on subscriptions.
-# Change this assert deliberately, never accidentally.
+# Negative: id 0 must never resolve to an existing member
 GET http://{{hostnport}}/api/index.php/members/0/categories
-HTTP 200
+HTTP 404
 [Asserts]
-jsonpath "$" count == 0
+jsonpath "$.error.code" == 404
 
 # Negative: non-numeric id on a subresource is type-checked with 400
 GET http://{{hostnport}}/api/index.php/members/abc/subscriptions
@@ -249,10 +246,7 @@ HTTP 400
 jsonpath "$.error.code" == 400
 jsonpath "$.error.message" contains "invalid value specified for `id`"
 
-# Symmetry check pinned as observed: invalid NEGATIVE id on subscriptions is
-# rejected with 404 — the leak is 0-SPECIFIC, consistent with a falsy-id code
-# path in the handler (0 is falsy, -1 is truthy in PHP).
-# Diagnostic for the upstream issue.
+# Negative: negative id on subscriptions
 GET http://{{hostnport}}/api/index.php/members/-1/subscriptions
 HTTP 404
 [Asserts]
@@ -267,17 +261,11 @@ HTTP 200
 [Asserts]
 jsonpath "$" isCollection
 
-# FINDING — pinned: GET /members/0/subscriptions answers 200 and returns REAL
-# subscription rows for an existing member (not a specimen, not an error).
-# An invalid member id must never resolve to another member's data — this is a
-# correctness bug and a data-exposure candidate for an upstream issue.
-# Pinned with a status-code + shape assert only; no content asserts (content is
-# instance-dependent and carries real personal data).
-# Change this assert deliberately, never accidentally.
+# Negative: id 0 must never resolve to an existing member
 GET http://{{hostnport}}/api/index.php/members/0/subscriptions
-HTTP 200
+HTTP 404
 [Asserts]
-jsonpath "$" isCollection
+jsonpath "$.error.code" == 404
 
 # ---------------------------------------------------------------- Lookups via linked thirdparty
 
